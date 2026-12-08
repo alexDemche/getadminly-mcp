@@ -8,7 +8,9 @@ Connect it to Claude Desktop, Claude Code or any MCP client and ask about the sa
 
 > *"Who has a free gel manicure slot tomorrow after 2 pm?"* · *"How busy is the salon this week?"* · *"Find Oksana. When is her next visit?"* · *"How much did the AI administrator bring in last week?"*
 
-<!-- Demo GIF: docs/demo.gif -->
+![Claude Desktop asks the demo salon in Ukrainian: a free gel manicure slot tomorrow, last week's AI bookings and revenue, a customer search with masked phones](docs/demo.gif)
+
+*Claude Desktop with this server, asked in Ukrainian: a free gel manicure slot tomorrow after 2 pm; what the AI administrator booked last week → `weekly_report`; "find Oksana" → `find_customer` (phones masked).*
 
 **Zero setup and zero secrets.** The demo salon (services, staff, opening hours) is static data, and every booking, customer and report figure is generated deterministically. The server has no database, no network and no file access.
 
@@ -82,7 +84,7 @@ Read-only by design. Indirect prompt injection is tested: a customer note saying
 ## Roadmap
 
 - [x] v1: read-only tools, stdio, Zod, tests, MCP Inspector, CI
-- [ ] Demo GIF
+- [x] Demo GIF
 - [ ] v2: book and cancel, with human confirmation (MCP elicitation)
 - [ ] Streamable HTTP transport with OAuth
 
