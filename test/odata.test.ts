@@ -242,6 +242,15 @@ describe("MCP server with --source=northwind", () => {
     expect(json.untrusted_fields).toEqual(["staff[].bookings[].customer"]);
   });
 
+  it("a date outside Northwind's orders (or no date = today) → an error naming the range, no request", async () => {
+    for (const args of [{}, { date: "2026-12-08" }]) {
+      const r = await client.callTool({ name: "salon_day", arguments: args });
+      expect(r.isError).toBe(true);
+      expect((r.content as { text: string }[])[0]!.text).toMatch(/covers 1996-07-04 to 1998-05-06/);
+    }
+    expect(requested).toEqual([]);
+  });
+
   it("an OData failure reaches the client as a short error, nothing from the service", async () => {
     const failing = new ODataSalonReader(async () => Response.json({ error: { message: "column secret_column at C:\\inetpub\\db.cs" } }, { status: 500 }));
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();

@@ -87,6 +87,11 @@ export interface SourceProfile {
   instructions: string;
   /** true = the reader calls an external system (MCP annotation openWorldHint). */
   openWorld: boolean;
+  /**
+   * The days this source has data for (YYYY-MM-DD, inclusive). The server refuses a date outside it with a clear
+   * error instead of returning an empty or invented day. A function: for the demo the range moves with today.
+   */
+  dates?: () => { from: string; to: string };
 }
 
 /**

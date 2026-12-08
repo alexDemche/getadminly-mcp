@@ -4,7 +4,8 @@
 import { DateTime } from "luxon";
 import { SERVICES, STAFF, staffPrice } from "./demo/catalog.js";
 import { customerHistory, customerName, customerNotes, customerPhone, generateDay, maskPhone, rng } from "./demo/generator.js";
-import type { CustomerMatch, FreeSlot, SalonDayView, SalonReader, SalonWeekView, ServiceInfo, WeeklyReportView } from "./reader.js";
+import type { CustomerMatch, FreeSlot, SalonDayView, SalonReader, SalonWeekView, ServiceInfo, SourceProfile, WeeklyReportView } from "./reader.js";
+import { SERVER_INSTRUCTIONS } from "./server.js";
 import { systemClock, TIMEZONE, type Clock } from "./time.js";
 
 const STEP_MIN = 30;
@@ -17,6 +18,20 @@ const byName = [...STAFF].sort((a, b) => a.name.localeCompare(b.name, "uk"));
 
 export class DemoSalonReader implements SalonReader {
   constructor(private readonly now: Clock = systemClock) {}
+
+  /**
+   * The generator would happily invent a busy day in 1997 or 2040. Limit it to a year either side of today, so a
+   * question about another period gets "no data" instead of a made-up calendar (and is not mixed up with another
+   * source, such as Northwind's 1996–1998 orders).
+   */
+  readonly profile: SourceProfile = {
+    instructions: SERVER_INSTRUCTIONS,
+    openWorld: false,
+    dates: () => {
+      const today = this.now().startOf("day");
+      return { from: today.minus({ years: 1 }).toISODate()!, to: today.plus({ years: 1 }).toISODate()! };
+    },
+  };
 
   private day(date: string): DateTime<true> {
     return DateTime.fromISO(date, { zone: TIMEZONE }).startOf("day") as DateTime<true>; // validated by Zod in server.ts

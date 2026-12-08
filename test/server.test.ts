@@ -5,6 +5,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer, MAX_FREE_TEXT, MAX_SLOTS, UNTRUSTED_NOTICE } from "../src/server.js";
 import type { CustomerMatch, FreeSlot, SalonReader, WeeklyReportView } from "../src/reader.js";
+import { DateTime } from "luxon";
+import { DemoSalonReader } from "../src/demo-reader.js";
+import { TIMEZONE } from "../src/time.js";
 
 class FakeReader implements SalonReader {
   calls: { method: string; args: unknown[] }[] = [];
@@ -188,5 +191,47 @@ describe("indirect prompt injection: a malicious note stays data", () => {
     const { json } = await call("salon_day", { date: "2026-12-14" });
     expect(json!.staff[0].bookings[0].customer).toBe("Оля ");
     expect(json!.untrusted_fields).toEqual(["staff[].bookings[].customer"]);
+  });
+});
+
+describe("date range of the source: no invented days outside it", () => {
+  async function connect(r: SalonReader) {
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    await createServer(r).connect(serverSide);
+    const c = new Client({ name: "test", version: "0" });
+    await c.connect(clientSide);
+    return c;
+  }
+  const text = (r: Awaited<ReturnType<Client["callTool"]>>) => (r.content as { text: string }[])[0]!.text;
+
+  it("a date outside the profile's range → a clear error, and the reader is not called", async () => {
+    const limited = Object.assign(new FakeReader(), {
+      profile: { instructions: "x", openWorld: false, dates: () => ({ from: "2026-01-01", to: "2026-12-31" }) },
+    });
+    const c = await connect(limited);
+    for (const [name, args] of [
+      ["salon_day", { date: "1997-01-15" }],
+      ["salon_week", { date: "2027-01-01" }],
+      ["get_free_slots", { service_code: "mani", date: "2025-12-31" }],
+      ["weekly_report", { week_of: "2030-06-01" }],
+    ] as const) {
+      const r = await c.callTool({ name, arguments: args });
+      expect(r.isError, name).toBe(true);
+      expect(text(r)).toMatch(/^No data for \d{4}-\d{2}-\d{2}: this source covers 2026-01-01 to 2026-12-31/);
+    }
+    expect(limited.calls).toEqual([]);
+    // The edges are inside
+    expect((await c.callTool({ name: "salon_day", arguments: { date: "2026-12-31" } })).isError).toBeFalsy();
+    await c.close();
+  });
+
+  it("the demo salon: one year either side of today", async () => {
+    const now = DateTime.fromISO("2026-12-08T12:00", { zone: TIMEZONE }) as DateTime<true>;
+    const c = await connect(new DemoSalonReader(() => now));
+    expect(text(await c.callTool({ name: "salon_day", arguments: { date: "1997-01-15" } }))).toMatch(/covers 2025-12-08 to 2027-12-08/);
+    expect((await c.callTool({ name: "salon_day", arguments: { date: "2025-12-08" } })).isError).toBeFalsy();
+    expect((await c.callTool({ name: "salon_day", arguments: { date: "2027-12-09" } })).isError).toBe(true);
+    expect(c.getInstructions()).toMatch(/one year ago to one year ahead/);
+    await c.close();
   });
 });

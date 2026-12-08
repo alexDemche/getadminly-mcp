@@ -12,7 +12,7 @@ Connect it to Claude Desktop, Claude Code or any MCP client and ask about the sa
 
 *Claude Desktop with this server, asked in Ukrainian: a free gel manicure slot tomorrow after 2 pm; what the AI administrator booked last week → `weekly_report`; "find Oksana" → `find_customer` (phones masked).*
 
-**Zero setup and zero secrets.** The demo salon (services, staff, opening hours) is static data, and every booking, customer and report figure is generated deterministically. In the default mode the server has no database, no network and no file access.
+**Zero setup and zero secrets.** The demo salon (services, staff, opening hours) is static data, and every booking, customer and report figure is generated deterministically, for dates from one year ago to one year ahead (outside that, tools answer *no data* instead of inventing a calendar for 1997). In the default mode the server has no database, no network and no file access.
 
 **Or an OData backend.** With `--source=northwind`, the same tools read from a public **OData V4** service (Northwind) instead: the API style of SAP Gateway and SAP CAP/RAP. See [OData source](#odata-source-an-sap-style-backend).
 
@@ -37,7 +37,7 @@ Requires Node.js 22+.
 git clone https://github.com/alexDemche/getadminly-mcp.git
 cd getadminly-mcp
 npm install
-npm test            # 58 tests: protocol, prompt injection, generator, OData (recorded), end-to-end over stdio
+npm test            # 61 tests: protocol, prompt injection, generator, OData (recorded), end-to-end over stdio
 npm run inspector   # MCP Inspector in the browser: Tools → List Tools → pick a tool → Run
 ```
 
@@ -98,7 +98,7 @@ Northwind is a fictional 1990s food trading company, not a salon, so its entitie
 | `salon_week` | the same for Monday–Sunday | orders and order totals per day and employee |
 | `find_customer` | `Customers?$filter=contains(tolower(ContactName),'maria') or …&$expand=Orders(…)&$top=20` | orders shipped → visits, not shipped → upcoming; phone masked |
 
-What Northwind does not have is left out, not made up: `get_free_slots` and `weekly_report` are not registered for this source (a reader's optional methods decide which tools exist), and durations, times of day and notes are `null` or empty. The server's instructions tell the model that amounts are Northwind's USD figures and that orders exist only from 1996-07-04 to 1998-05-06. All tools are annotated `openWorldHint: true` in this mode.
+What Northwind does not have is left out, not made up: `get_free_slots` and `weekly_report` are not registered for this source (a reader's optional methods decide which tools exist), and durations, times of day and notes are `null` or empty. The server's instructions tell the model that amounts are Northwind's USD figures and that orders exist only from 1996-07-04 to 1998-05-06; a date outside that range (including the default, today) gets an error naming the range, without a request. All tools are annotated `openWorldHint: true` in this mode.
 
 **What the OData client does** (`src/odata/client.ts`, ~100 lines, no OData library):
 

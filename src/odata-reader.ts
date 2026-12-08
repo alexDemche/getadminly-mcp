@@ -23,6 +23,7 @@ export const NORTHWIND_LAST_ORDER = "1998-05-06";
 
 export const NORTHWIND_PROFILE: SourceProfile = {
   openWorld: true,
+  dates: () => ({ from: NORTHWIND_FIRST_ORDER, to: NORTHWIND_LAST_ORDER }),
   instructions:
     "GetAdminly MCP server connected to an OData V4 service: Northwind, the public demo database of a fictional 1990s food " +
     "trading company (services.odata.org), mapped onto salon tools. Products → services (code = product id, group = category, " +
