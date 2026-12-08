@@ -1,0 +1,49 @@
+{
+  "name": "getadminly-mcp",
+  "version": "0.1.0",
+  "description": "Read-only MCP server for a demo beauty salon: services, free slots, calendar, customers (masked) and a weekly ROI report. Generated data, no secrets, no network.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "getadminly-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "inspector": "npx @modelcontextprotocol/inspector npx tsx src/index.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "ai-agent",
+    "crm",
+    "booking"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "luxon": "^3.7.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alexDemche/getadminly-mcp.git"
+  },
+  "author": "Oleksii Demchenko"
+}
