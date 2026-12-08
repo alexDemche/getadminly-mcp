@@ -34,3 +34,23 @@ describe("stdio server", () => {
     expect(services.map((s) => s.code)).toContain("mani-gel");
   });
 });
+
+describe("stdio server, --source=northwind", () => {
+  // tools/list does not call OData, so this needs no network: the tool calls are tested on recordings (odata.test.ts)
+  it("starts with the OData source and lists its four tools", async () => {
+    const northwind = new Client({ name: "e2e", version: "0" });
+    await northwind.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: ["--import", "tsx", "src/index.ts", "--source=northwind"],
+        cwd: root,
+        env: { PATH: process.env.PATH ?? "" },
+        stderr: "ignore",
+      }),
+    );
+    const { tools } = await northwind.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(["find_customer", "get_services", "salon_day", "salon_week"]);
+    expect(northwind.getInstructions()).toMatch(/Northwind/);
+    await northwind.close();
+  }, 30_000);
+});

@@ -1,7 +1,7 @@
 {
   "name": "getadminly-mcp",
-  "version": "0.1.0",
-  "description": "Read-only MCP server for a demo beauty salon: services, free slots, calendar, customers (masked) and a weekly ROI report. Generated data, no secrets, no network.",
+  "version": "0.2.0",
+  "description": "Read-only MCP server for a demo beauty salon: services, free slots, calendar, customers (masked) and a weekly ROI report. Generated data by default; an OData V4 source (public Northwind) shows the same tools on an SAP-style API.",
   "type": "module",
   "license": "MIT",
   "bin": {
@@ -15,7 +15,8 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "inspector": "npx @modelcontextprotocol/inspector npx tsx src/index.ts"
+    "inspector": "npx @modelcontextprotocol/inspector npx tsx src/index.ts",
+    "record:northwind": "RECORD=1 vitest run test/odata.test.ts"
   },
   "engines": {
     "node": ">=22"
@@ -26,7 +27,9 @@
     "claude",
     "ai-agent",
     "crm",
-    "booking"
+    "booking",
+    "odata",
+    "sap"
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
